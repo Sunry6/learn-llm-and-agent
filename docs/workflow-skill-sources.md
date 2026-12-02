@@ -15,15 +15,11 @@
 - **Anthropic skill-creator 实践** 将 Skill 的常见价值概括为能力提升和流程偏好编码。`feature-form-jira` 主要体现后者，价值可以用行为验证，例如 Plan 未获同意时，Agent 是否停住并交付待审版本。手册第 15–17 页可用于理解触发测试、功能测试和基线比较。自动评估与基准能力以 Anthropic 2026 年 3 月 3 日的更新为准。[手册 · 测试与迭代](https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf#page=15) · [Anthropic · Test, measure, and refine Agent Skills](https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills)
 - **Matt Pocock 的 `writing-for-agents`** 适合起草和审阅 Agent 会读的文件。给每步写可观察的结束条件，把每次都需要的动作留在主文件，为分支才用的模板注明何时读、去哪读。删一句后跑一次案例，检查 Agent 的行为是否改变。单次跑通提供素材，发布前抽掉票号、文件名等个案细节，用同类的另一个任务验证。[AI Hero · The /writing-for-agents Skill](https://www.aihero.dev/skills-writing-for-agents) · [Skill 源码](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)
 
-## 按实际宿主安装
+## Copilot CLI 与桌面版参考
 
-| 宿主 | 仓库内目录 | 个人目录 | 常用显式调用 |
-| --- | --- | --- | --- |
-| Codex | `.agents/skills/<name>/SKILL.md` | `~/.agents/skills/<name>/SKILL.md` | CLI 或 IDE 中 `$name`，可用 `/skills` 查看 |
-| Claude Code | `.claude/skills/<name>/SKILL.md` | `~/.claude/skills/<name>/SKILL.md` | `/name` |
-
-- Codex 可用 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false` 保留显式调用并关闭自动匹配。OpenAI 的技能指南涵盖 `$skill-creator`、发现目录和分发方式。`openai/skills` 的 README 已标记弃用，当前 Codex 插件示例可查 OpenAI Plugins 仓库。[OpenAI · Build skills](https://learn.chatgpt.com/docs/build-skills) · [OpenAI Plugins](https://github.com/openai/plugins) · [旧仓库维护状态](https://github.com/openai/skills)
-- Claude Code 的 `disable-model-invocation: true` 可将 Skill 设置为用户发起。该字段属于宿主扩展。选择显式入口后，验证可以聚焦手动调用、评审停点与副作用。[Claude Code · Skills](https://code.claude.com/docs/en/skills)
+- **共享路径。** CLI 支持项目目录 `.github/skills/<name>/SKILL.md`，个人目录可用 `~/.copilot/skills/<name>/SKILL.md`。桌面版继承仓库和 CLI 已配置的 Skills，也可从侧栏的 Customize → Skills 管理。仓库级配置便于评审、版本管理和分享。[GitHub · CLI Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [GitHub · 桌面版自定义](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app)
+- **找到 skill 与调用是两步。** CLI 支持 `/skills list` 查看、`/skills get <name>` 核对、`/skills reload` 重载，并在请求中用 `/<name>` 显式指定。桌面版支持从会话内管理 Skills，也可用 `/skills reload` 刷新。测试自动匹配时用一个没有显式指定技能名的新会话。[GitHub · CLI Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [GitHub · 桌面版 Slash commands](https://docs.github.com/en/copilot/reference/github-copilot-app-reference/slash-commands)
+- **模型、会话模式和工具权限各有作用。** CLI 用 `/model`，桌面版在输入框下选模型。回放时记录具体 GPT 模型和推理设置。桌面版的 Interactive 模式便于分步交流，工具权限另行设置。企业可按策略管理 MCP 的启用与允许范围。[GitHub · CLI 命令参考](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) · [GitHub · 桌面版会话](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions) · [GitHub · 企业 MCP 管理](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/enterprise/mcp-management)
 
 ## 核对 Matt Pocock 的工作流
 

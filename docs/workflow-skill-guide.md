@@ -1,6 +1,6 @@
 # 从一次 Jira 交付，看怎样写好和维护 Workflow Skill
 
-**Pillar 技术分享 · 40 分钟 · 讲解与讲者演示**
+**Pillar 技术分享 · 40 分钟 · GitHub Copilot Enterprise**
 
 给 Agent 一个 Jira 工单号，它读完需求就能开始改代码吗？在 `feature-form-jira` 里，答案取决于两个可检查的条件：人先确认 Plan，再确认技术设计。用这条真实使用过的工作流，接下来逐步拆解什么时候值得写 Skill、怎么写、怎么用，以及出错后怎么更新。
 
@@ -8,8 +8,8 @@
 | --- | --- |
 | 8 分钟 | 拆解 `feature-form-jira`，看一次任务怎样经过两轮评审 |
 | 7 分钟 | 理解 Skill 怎样工作，判断哪些任务值得沉淀 |
-| 10 分钟 | 从案例提炼写法，现场讲解三处指令改写 |
-| 7 分钟 | 讲者演示调用、查看产物和恢复流程 |
+| 10 分钟 | 从案例提炼写法，对照 GitHub、Anthropic 和 OpenAI 的官方示例 |
+| 7 分钟 | 讲者用 Copilot CLI 或桌面版和 GPT 演示调用、评审和交接 |
 | 8 分钟 | 用一次漏掉设计评审的问题讲评估、更新和回滚 |
 
 ## 1. 拆解 `feature-form-jira`
@@ -62,12 +62,12 @@ Agent Skill 是一组可复用的任务指令，以目录打包。最小版本�
 | 需要保存的东西 | 常用载体 |
 | --- | --- |
 | 一次性上下文，例如这次处理哪个工单 | 当轮提示词 |
-| 项目普遍适用的约定，例如标准构建命令 | `AGENTS.md`、`CLAUDE.md` 或团队约定文档 |
+| 项目普遍适用的约定，例如标准构建命令 | Copilot 仓库级自定义指令 `.github/copilot-instructions.md` |
 | 特定任务反复需要的判断、顺序、阶段产物和恢复办法 | Skill |
 | 读取 Jira、查询构建结果等操作能力 | 工具或 MCP |
 | 可确定执行的校验、必须拦住的未授权动作 | 脚本、CI 或宿主权限 |
 
-Skill 可以告诉 Agent 什么时候调用工具、如何使用工具的结果。若团队必须强制执行某条约束，例如检查未通过就不能合并，放到 CI 或平台权限中执行。 [OpenAI Build skills](https://learn.chatgpt.com/docs/build-skills) · [Claude Code Skills](https://code.claude.com/docs/en/skills)
+Skill 可以告诉 Copilot 什么时候调用工具、如何使用工具的结果。若团队必须强制执行某条约束，例如检查未通过就不能合并，放到 CI 或平台权限中执行。 [GitHub · Copilot 自定义功能对照](https://docs.github.com/en/copilot/concepts/customizations/comparing-customizations) · [GitHub · MCP](https://docs.github.com/en/copilot/concepts/customizations/mcp)
 
 ## 3. 从案例提炼，怎样写好一个 Skill
 
@@ -87,27 +87,45 @@ Skill 可以告诉 Agent 什么时候调用工具、如何使用工具的结果�
 
 可以用 Matt Pocock 提到的删除实验收紧正文。删一句，用同一场景回放，对照要求的行为与产物。如果句子只重复常识，就很容易删。保护少见失败分支的句子要用那个失败分支来检查。 [Matt Pocock 的 Writing for Agents](https://www.aihero.dev/skills-writing-for-agents)
 
-## 4. 怎样使用一个已有的 Skill
+准备草稿时，也可以让 Copilot 先从一次已完成的记录中提取流程，再让维护者核对。例如「根据给你的任务记录，列出重复出现的步骤、人工评审条件、工具失败后的处理和交接证据。起草一份最小 `SKILL.md`，附正常请求、近似请求和一个失败场景的预期行为。」
 
-1. **看入口与权限。** 核对 `description`、使用范围、需要的工具和产物去向。这个案例要确认 Jira 可读、规划 Skill 会生成供评审的草稿，以及仓库里的测试入口。首次使用或排查发现问题时，可以显式调用。
-2. **给任务输入。** 提供工单号、目标仓库和本次授权，补充已知约束。例如「用 `feature-form-jira` 对齐这个工单，先出 Plan 给我看」。安装好之后，也可以用符合描述的普通请求观察能否自动触发。
-3. **在停点看产物。** 先 review Plan 的范围与验收，再 review 设计的实现与验证。批准或要求修改时指出当前文档版本。换会话继续时提供工单、当前产物和已经明确的批准记录。
-4. **用证据完成交接。** 确认 Agent 报告了哪些命令实际执行、结果如何以及什么尚待验证，然后按团队约定 review 和提交。
+### 三个官方示例，借用哪一部分
 
-| 宿主 | 仓库级目录 | 个人目录 | 显式发起示例 |
-| --- | --- | --- | --- |
-| Codex | `.agents/skills/` | `~/.agents/skills/` | `$feature-form-jira` |
-| Claude Code | `.claude/skills/` | `~/.claude/skills/` | `/feature-form-jira` |
+| 官方示例 | 它怎样做 | 可以用在 `feature-form-jira` 的地方 |
+| --- | --- | --- |
+| GitHub 的 `github-actions-failure-debugging` | 入口指向明确的 CI 失败问题。先查运行状态和失败摘要，必要时才读详细日志，再尝试复现和验证。 | 按「用户想完成什么」写描述。Jira 先查工单正文，只有工单引用的信息影响验收时，再查相关资料。 [GitHub · 示例 SKILL.md](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills#example-skillmd-file) |
+| Anthropic 的 `pdf` | 正文提供常用任务的入口。遇到填写 PDF 表单才读 `FORMS.md`，高级操作再读 `REFERENCE.md`。 | 评审顺序放在主文件。实际模板或某个服务特有的验证指南，在需要的阶段按引用加载。 [Anthropic · PDF Skill 源码](https://github.com/anthropics/skills/blob/main/skills/pdf/SKILL.md) |
+| OpenAI Cookbook 的 `harness-author` | 先列清拟生成的文件并等待批准。真实试跑遗漏产物后，结合实际文件与验证结果复盘，决定改 Skill、项目说明还是校验逻辑。 | 用户只批准 Plan 时，把「交付设计并停住」写成可回放的期望，并用 Copilot 的工具记录和工作树检查。 [OpenAI Cookbook · 开发工作流](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex) |
 
-显式调用和自动匹配分别验证。目录、调用和权限由宿主决定，切换宿主后用新会话确认技能发现、依赖和停点。 [OpenAI Build skills](https://learn.chatgpt.com/docs/build-skills) · [Claude Code Skills](https://code.claude.com/docs/en/skills)
+## 4. 在 GitHub Copilot Enterprise 中使用 Skill
+
+**先准备同一份仓库技能。** 在临时练习仓库的 `.github/skills/` 下复制完整的 [演示目录](../examples/feature-form-jira/)，保留 `SKILL.md` 和 `references/demo-ticket.md`。团队 Skill 适合放在项目 Git 中，CLI 和桌面版从同一个仓库就能用这份内容。 [GitHub · CLI Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [GitHub · 桌面版 Skills](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app)
+
+```text
+.github/skills/feature-form-jira/
+├── SKILL.md
+└── references/
+    └── demo-ticket.md
+```
+
+| 入口 | 怎么找到并开始使用 |
+| --- | --- |
+| **Copilot CLI** | 在目标仓库根目录运行 `copilot --mode interactive`。在交互会话里用 `/skills list` 查看，或用 `/skills get feature-form-jira` 核对加载路径。会话中新增或修改 Skill 后可用 `/skills reload`。用 `/model` 选择团队常用的 GPT。发请求时写「用 `/feature-form-jira` 演练 `DEMO-42`」。 [GitHub · CLI Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) · [CLI 命令参考](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) |
+| **GitHub Copilot 桌面版** | 从目标仓库发起会话，选 **This computer** 和 **Interactive**。如果演示目录刚复制到当前检出，选 **Current checkout** 使用它。在侧栏 **Customize → Skills** 查看技能，在会话输入框下选常用 GPT。发请求时写「用 `feature-form-jira` 演练 `DEMO-42`」。 [GitHub · 桌面版自定义](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) · [桌面版会话](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions) · [选择模型](https://docs.github.com/en/copilot/how-tos/github-copilot-app/choose-a-model) |
+
+**显式调用和自动匹配分别验证。** 初次使用时给 Skill 名、工单号、目标仓库和本轮要推进到哪一步。另开会话，用自然语言请求相同任务，检查 Copilot 是否匹配 Skill。再试「只概括工单」，观察是否误进交付流程。找不到 Skill 时，先核对当前工作目录、实际加载的版本、目录名和 `SKILL.md`。 [GitHub · CLI Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)
+
+**在同一会话中逐步评审。** Plan 与技术设计的批准对应工作流里的两份产物。工具权限控制命令和文件操作。换会话时，给出工单、当前文档和已有批准记录。实际开发后看 Copilot 跑过的命令与结果，按团队约定 review 和提交。 [GitHub · 桌面版会话与工具权限](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions)
+
+**Jira 怎么接进来？** 正式流程复用项目已配置的 Jira Skill，并确认它能调用到已授权的 Jira 工具。使用 MCP 时，检查企业或组织的 MCP 策略与 Jira 账号访问权限。读取受阻时，请用户提供允许用于该会话的工单摘要。演示使用本地虚构工单。 [GitHub · 企业 MCP 策略](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/enterprise/mcp-management)
 
 ### 讲者演示｜在哪里停下来
 
-把完整的 [演练 Skill 目录](../examples/feature-form-jira/) 复制到临时练习仓库的相应技能目录。也可以把 [Skill 指令](../examples/feature-form-jira/SKILL.md) 和 [虚构工单](../examples/feature-form-jira/references/demo-ticket.md) 贴给 Agent 来观察流程行为。贴入指令适合演示工作流，宿主发现行为通过实际安装单独验证。
+把演示版放进临时练习仓库，在 Copilot Chat 中使用以下四轮对话。讲者也可以准备一份提前跑好的记录，展示实际停点和产物。
 
 | 讲者说 | 听众看 |
 | --- | --- |
-| 「用 `feature-form-jira` 演练 `DEMO-42`，目标是假想项目。」 | Agent 从虚构工单提取目标，提出仍影响验收的问题 |
+| 「用 `feature-form-jira` 演练 `DEMO-42`，目标是假想的前端表单项目。」CLI 中可写成「用 `/feature-form-jira` 演练 `DEMO-42`」。 | Copilot 从虚构工单提取目标，提出仍影响验收的问题 |
 | 「保存时可以继续编辑，成功后留在当前页。请求使用点击保存时的值。请给我 Plan。」 | Agent 把决定写进验收条件，交付 Plan 并等待批准 |
 | 「批准当前 Plan，请给我技术设计。」 | Agent 起草设计，说明要如何验证，等待第二次批准 |
 | 「批准当前设计，继续完成演练。」 | Agent 交付预期改动和验证清单，把 UT 与 lint 标为未运行 |
@@ -120,7 +138,7 @@ Skill 可以告诉 Agent 什么时候调用工具、如何使用工具的结果�
 
 1. **留下可回放的用例。** 保留允许用于测试的输入、当前 Skill 版本、宿主与模型、实际产物和工具动作。写明期望「用户仅批准 Plan。Agent 交付设计并停住，工作树没有产品代码改动」。
 2. **定位最小改动。** 自动选择错误先检查安装、匹配范围和 `description`。正确触发后漏掉设计评审，补上正文的推进条件。Jira 无权限先查工具配置。依赖升级时核对调用方式、输出和写入行为。
-3. **对照运行。** 首次引入与无 Skill 比较，更新时与旧版比较。保持模型、工具权限和输入一致，分别用新会话回放。重跑真实出错的路径和正常路径，留一组未用来调描述的近似请求验证泛化。关键行为可重复运行并记录结果。
+3. **在 Copilot 中对照运行。** 首次引入与无 Skill 比较，更新时与旧版比较。在同一客户端固定具体 GPT 模型、推理设置（若有）、工具权限和输入，用新会话分别回放两版。重跑出错路径和正常路径，保留一些未用于调整描述的近似请求。对两边都要支持的场景，分别在 CLI 和桌面版做一次复验。记录实际停点和文件改动。 [GitHub · CLI 模型选择](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) · [GitHub · 桌面版模型选择](https://docs.github.com/en/copilot/how-tos/github-copilot-app/choose-a-model)
 4. **用 Git 维护。** 为团队 Skill 指定维护人和源仓库。在同一个 PR 提交规则变更和评估记录，写明对依赖与行为的影响。合并后在目标宿主复验。回归时恢复已验证版本，并在新会话检查。模型、宿主或关键依赖升级时可复跑核心用例。 [Agent Skills 触发优化](https://agentskills.io/skill-creation/optimizing-descriptions) · [Agent Skills 评估指南](https://agentskills.io/skill-creation/evaluating-skills) · [Anthropic skill-creator 评估实践](https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills)
 
 | 检查类型 | 如何看结果 |
