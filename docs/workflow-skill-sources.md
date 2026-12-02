@@ -37,3 +37,13 @@
 1. **触发准确性**。写真实表达及相近的负例，例如「从 DEMO-123 开发一个表单功能」和「帮我看下 DEMO-123 的状态」。自动触发随模型和客户端变化，同一输入用干净会话重复多次。保留一组用来验证、未参与改写描述的提示词。[Agent Skills · Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions)
 2. **执行质量**。用同一输入、模型和工具比较无 Skill、旧版与候选版。首轮选少量覆盖成功路径、边界和依赖失败的案例，按可观察结果评分，例如当前版本获批前是否写了实现文件。[Agent Skills · Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills) · [Claude · Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 3. **改版复验**。用真实失败日志写复现输入，做最小修订，再重跑这个场景和已有场景。在目标宿主和模型更新、项目 Jira 读取方式或测试入口变更时，优先重跑依赖与评审停点。保留触发、执行和人工评审证据便于定位回归。[Anthropic · Skill Creator 源码](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)
+
+## 相近的公开案例与教学参考
+
+| 参考 | 采用的讲法 |
+| --- | --- |
+| Matt Pocock 的真实功能交付复盘 | 从一次具体需求讲起，沿真实的澄清、评审产物和复盘走完。Pillar 分享沿用这个顺序，以 `feature-form-jira` 贯穿各节。[AI Hero · 端到端实践](https://www.aihero.dev/watch-me-ship-a-21-000-line-feature-with-mattpocock-skills~ez95n) |
+| Box 的元数据提取 Skill | 源码和演示步骤一同提供。演示先预览，再确认实际效果。Pillar 分享也先展示一条可观察的结果，再回到指令解释 Agent 为什么停下。[Box · 演示与公开源码](https://github.com/box-community/box-mcp-agent-skill-metadata-extraction) |
+| OpusClip 的续约分析 | 先验证一份实际交付，再把重复的输入和输出写进共享 Skill。这个案例可用来说明沉淀的起点也可以是非研发工作。[Anthropic · OpusClip 案例](https://claude.com/customers/opusclip) |
+| OpenAI Cookbook 的开发工作流 | 用实际变更、工具记录、评审意见和用户纠正做复盘，据此决定改 Skill、项目说明还是校验工具。教程中的「错过设计评审」按这个思路定位。[OpenAI Cookbook · Retrospective](https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex#retrospective) |
+| Philipp Schmid 的 Skill 评估演讲 | 先讲可观察行为，再演示如何把评估留在 Skill 旁边。可从 12:35 的小型评估示例开始看。[AI Engineer · Don't Ship Skills Without Evals](https://ai.engineer/talks/0vphxNt4wyk-dont-ship-skills-without-evals) |
