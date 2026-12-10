@@ -1,0 +1,91 @@
+name: AI CI AutoFix Harness
+
+on:
+  workflow_dispatch:
+    inputs:
+      incident_json:
+        description: 'Serialized incident-packet.json from Jenkins polling script'
+        required: true
+        type: string
+      max_attempts:
+        description: 'Max AI fix attempts'
+        required: false
+        default: '3'
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  # 若企业已开启「Allow use of Copilot CLI billed to the organization」，可直接用 GITHUB_TOKEN
+  copilot-requests: write
+
+concurrency:
+  group: ai-autofix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  autofix:
+    # 替换为你们实际的内网 Self-hosted Runner 标签
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ensure pnpm and Copilot CLI (No root required)
+        run: |
+          corepack enable || true
+          if ! command -v copilot >/dev/null 2>&1; then
+            echo "Copilot CLI not pre-installed on Runner; installing to $HOME/.local/bin..."
+            mkdir -p "$HOME/.local/bin"
+            # 方式 1：使用官方独立脚本装到用户目录（免 sudo）
+            if curl -fsSL https://gh.io/copilot-install | PREFIX="$HOME/.local" bash; then
+              echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            else
+              # 方式 2：兜底装到当前工作区局部目录，由 Harness 通过 npx 调用
+              echo "Fallback: installing @github/copilot locally via npm..."
+              npm install --no-save @github/copilot
+            fi
+          fi
+
+      - name: Install project dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Persist incident packet
+        env:
+          INCIDENT_JSON: ${{ inputs.incident_json }}
+        run: |
+          mkdir -p .ai-context/logs
+          printf '%s' "$INCIDENT_JSON" > .ai-context/incident-packet.json
+
+      - name: Run Deterministic AutoFix Harness
+        env:
+          # 若企业未开启组织计费策略，取消注释并配置带 Copilot Requests 权限的 Fine-grained PAT
+          # COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          MAX_ATTEMPTS: ${{ inputs.max_attempts }}
+          # 如需通过企业代理出网调用 Copilot API，取消注释并填写代理地址
+          # HTTP_PROXY: http://proxy.internal:8080
+          # HTTPS_PROXY: http://proxy.internal:8080
+          # NO_PROXY: localhost,127.0.0.1,.internal
+        run: node scripts/ai-autofix/harness.mjs
+
+      - name: Upload Copilot Audit Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-autofix-logs-${{ github.run_id }}
+          path: .ai-context/
+          if-no-files-found: ignore
+          retention-days: 14

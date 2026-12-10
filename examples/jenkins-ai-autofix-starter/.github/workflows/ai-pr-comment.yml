@@ -1,0 +1,92 @@
+name: AI PR Comment Interactive Follow-up
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  copilot-requests: write
+
+# 同一 PR 上一次只跑一条返工指令，避免并发推代码冲突
+concurrency:
+  group: ai-pr-comment-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  handle-comment:
+    # 安全门禁：
+    # 1. 必须是 PR 下的评论（而非普通 Issue）
+    # 2. 评论以 /ai-fix 开头
+    # 3. 评论者必须是仓库协作者/成员/Owner，防止外部用户滥用 Self-hosted Runner
+    if: |
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/ai-fix') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 20
+
+    steps:
+      - name: Acknowledge comment with eyes reaction
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api -X POST "repos/${REPO}/issues/comments/${COMMENT_ID}/reactions" -f content='eyes' || true
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout PR branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh pr checkout "$PR_NUMBER"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ensure pnpm and Copilot CLI
+        run: |
+          corepack enable || true
+          if ! command -v copilot >/dev/null 2>&1; then
+            mkdir -p "$HOME/.local/bin"
+            if curl -fsSL https://gh.io/copilot-install | PREFIX="$HOME/.local" bash; then
+              echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+            else
+              npm install --no-save @github/copilot
+            fi
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run PR Comment Follow-up Handler
+        env:
+          # COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/ai-autofix/pr-comment-handler.mjs
+
+      - name: Upload Follow-up Audit Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-pr-comment-logs-${{ github.event.issue.number }}-${{ github.run_id }}
+          path: .ai-context/
+          if-no-files-found: ignore
+          retention-days: 14
