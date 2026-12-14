@@ -1,0 +1,7 @@
+{
+  "name": "copilot-code-p0",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node check.mjs" },
+  "dependencies": { "@microsoft/copilot-sdk": "2.0.12" }
+}

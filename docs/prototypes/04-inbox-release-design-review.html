@@ -1,0 +1,192 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+.m{--bg:var(--background,#fff);--cd:var(--card,#fafafa);--fg:var(--foreground,#171717);--mu:var(--muted-foreground,#737373);--bd:var(--border,#e5e5e5);--c2:var(--muted,#f1f1f2);--ac:var(--accent,#f1f1f2);
+ --gr:#22a447;--am:#d98e04;--rd:#e5484d;--bl:#3b82f6;--vi:#8b5cf6;
+ font-family:var(--font-sans,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif);font-size:12.5px;line-height:1.5;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;overflow:hidden;outline:none}
+@media (prefers-color-scheme:dark){.m{--bg:var(--background,#141415);--cd:var(--card,#1d1d20);--fg:var(--foreground,#e8e8ea);--mu:var(--muted-foreground,#8b8b93);--bd:var(--border,#2b2b30);--c2:var(--muted,#26262a);--ac:var(--accent,#26262a)}}
+.m *{box-sizing:border-box}
+.wrap{display:grid;grid-template-columns:188px minmax(0,1fr);min-height:520px}
+.nav{background:var(--cd);border-right:1px solid var(--bd);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.ni{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;color:var(--mu);cursor:pointer;transition:background .15s,color .15s;user-select:none}
+.ni:hover{background:var(--ac);color:var(--fg)}
+.ni.on{background:var(--ac);color:var(--fg);font-weight:500}
+.ni .sp{flex:1}
+.bdg{font-size:10.5px;min-width:18px;text-align:center;padding:0 6px;border-radius:9px;background:var(--c2);color:var(--mu);transition:all .3s}
+.bdg.am{background:color-mix(in srgb,var(--am) 22%,transparent);color:var(--am);font-weight:600}
+.cap{margin:12px 9px 4px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);opacity:.8}
+.pane{display:none;padding:16px 18px;min-width:0;position:relative}
+.pane.on{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hd b{font-size:15px}.hd .sp,.sp{flex:1}
+.chip{font-size:11px;padding:1px 8px;border-radius:6px;background:var(--c2);color:var(--mu);border:1px solid var(--bd);white-space:nowrap}
+.chip.mono{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px}
+.btn{padding:4px 12px;border-radius:7px;border:1px solid var(--bd);background:var(--c2);color:var(--fg);cursor:pointer;font:inherit;white-space:nowrap;transition:all .15s}
+.btn:hover{background:var(--ac);transform:translateY(-1px)}
+.btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.btn.d{color:var(--rd)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+kbd{font-family:var(--font-mono,monospace);font-size:10px;padding:0 5px;border-radius:4px;border:1px solid var(--bd);color:var(--mu);margin-left:6px}
+h5{margin:14px 0 6px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600;display:flex;justify-content:space-between}
+/* inbox */
+.it{border:1px solid var(--bd);background:var(--cd);border-radius:10px;margin-bottom:8px;overflow:hidden;transition:max-height .35s ease,opacity .3s,margin .35s,border-color .2s,box-shadow .2s;max-height:160px}
+.it.sel{border-color:color-mix(in srgb,var(--fg) 45%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--fg) 8%,transparent)}
+.it.gone{max-height:0!important;opacity:0;margin-bottom:0;border-width:0}
+.it .in{padding:10px 12px;display:flex;gap:10px}
+.ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;font-size:12px}
+.ic.a{background:color-mix(in srgb,var(--am) 18%,transparent);color:var(--am)}
+.ic.g{background:color-mix(in srgb,var(--vi) 18%,transparent);color:var(--vi)}
+.ic.r{background:color-mix(in srgb,var(--rd) 18%,transparent);color:var(--rd)}
+.it .t{font-weight:500}.it .s{color:var(--mu);font-size:11.5px;margin-top:1px}
+.acts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.code{font-family:var(--font-mono,monospace);font-size:11px;color:var(--mu)}
+.auto{border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;color:var(--mu);cursor:pointer;transition:background .15s}
+.auto:hover{background:var(--c2)}
+.autol{display:none;margin-top:6px;font-family:var(--font-mono,monospace);font-size:11px}
+.autol.on{display:block;animation:fade .25s}
+.empty{display:none;text-align:center;padding:36px 0;color:var(--gr);font-size:14px;font-weight:600}
+.empty.on{display:block;animation:fade .4s}
+/* release */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tile{border:1px solid var(--bd);background:var(--cd);border-radius:10px;padding:8px 11px}
+.tile b{font-size:18px;display:block;line-height:1.2}.tile span{color:var(--mu);font-size:11px}
+.seg{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--c2);margin-bottom:4px}
+.seg i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex;gap:12px;color:var(--mu);font-size:11px;margin-bottom:12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.col h6{margin:0 0 6px;font-size:11px;color:var(--mu);font-weight:600;display:flex;justify-content:space-between}
+.kc{border:1px solid var(--bd);background:var(--cd);border-radius:9px;padding:8px 9px;margin-bottom:6px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;opacity:0;transform:translateY(6px)}
+.kc.in{opacity:1;transform:none}
+.kc:hover{transform:translateY(-2px);box-shadow:0 4px 14px color-mix(in srgb,var(--fg) 8%,transparent)}
+.kc.sel{border-color:var(--fg)}
+.kc .k{color:var(--mu);font-size:10.5px;font-family:var(--font-mono,monospace)}
+.kc .n{font-weight:500;margin:1px 0 5px}
+.kc .f{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--mu)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dot.b{background:var(--bl);animation:blink 1.2s infinite}.dot.a{background:var(--am)}.dot.r{background:var(--rd)}.dot.g{background:var(--gr)}.dot.n{background:var(--mu);opacity:.5}
+@keyframes blink{50%{opacity:.3}}
+.pick{margin-top:10px;color:var(--mu);min-height:20px}
+/* design */
+.dg{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}
+.doc{border:1px solid var(--bd);background:var(--cd);border-radius:10px;padding:14px 16px;min-height:350px}
+.doc h3{margin:0 0 2px;font-size:15px}
+.doc .meta{color:var(--mu);font-size:11px;margin-bottom:10px}
+.sec{margin-bottom:10px}
+.sec h4{margin:0 0 3px;font-size:12.5px}
+.sec p{margin:0;color:var(--fg);opacity:.9}
+.ref{display:inline-block;font-family:var(--font-mono,monospace);font-size:10px;padding:0 5px;border-radius:4px;background:var(--c2);color:var(--mu);margin-left:4px;border:1px solid var(--bd)}
+.cur::after{content:"▍";color:var(--bl);animation:blink 1s infinite}
+.side2 .box{border:1px solid var(--bd);background:var(--cd);border-radius:10px;padding:9px 11px;margin-bottom:10px}
+.rp{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.tg{width:26px;height:15px;border-radius:9px;background:var(--c2);border:1px solid var(--bd);position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:1px;left:1px;width:11px;height:11px;border-radius:50%;background:var(--mu);transition:all .2s}
+.rp.on .tg{background:var(--gr);border-color:var(--gr)}.rp.on .tg::after{left:12px;background:#fff}
+.rp .cf{margin-left:auto;color:var(--mu);font-size:10.5px}
+.chk{display:flex;gap:7px;color:var(--mu);padding:1px 0;transition:color .3s;font-size:12px}
+.chk .b{width:13px;height:13px;border-radius:4px;border:1px solid var(--mu);flex:none;display:grid;place-items:center;font-size:9px;margin-top:2px;color:transparent;transition:all .3s}
+.chk.ok{color:var(--fg)}.chk.ok .b{background:var(--gr);border-color:var(--gr);color:#fff}
+.stt{padding:1px 8px;border-radius:6px;font-size:11px;font-weight:600;transition:all .4s}
+.stt.w{background:color-mix(in srgb,var(--bl) 16%,transparent);color:var(--bl)}
+.stt.p{background:color-mix(in srgb,var(--am) 18%,transparent);color:var(--am)}
+.toast{position:absolute;left:18px;right:18px;bottom:14px;background:var(--fg);color:var(--bg);border-radius:9px;padding:8px 12px;transform:translateY(60px);opacity:0;transition:all .35s;pointer-events:none}
+.toast.on{transform:none;opacity:1}
+</style></head><body>
+<div class="m" id="m" tabindex="0">
+<div class="wrap">
+ <div class="nav">
+  <div class="ni on" data-p="inbox">◔ 待你处理 <span class="sp"></span><span class="bdg am" id="ibdg">3</span></div>
+  <div class="ni" data-p="release">▤ Release 总览</div>
+  <div class="cap">任务</div>
+  <div class="ni" data-p="design">● PROJ-1291 <span class="sp"></span><span class="bdg">设计</span></div>
+  <div class="ni" style="opacity:.6">● PROJ-1288 <span class="sp"></span><span class="bdg">开发</span></div>
+  <div class="ni" style="opacity:.6">● PROJ-1275 <span class="sp"></span><span class="bdg">部署</span></div>
+  <div class="sp"></div>
+  <div style="color:var(--mu);font-size:11px;padding:6px 9px">点击左侧切换页面</div>
+ </div>
+
+ <div class="pane on" id="p-inbox">
+  <div class="hd"><b>待你处理</b><span class="chip" id="icount">3 项</span><span class="sp"></span><span class="chip">仅阻塞事项才通知 <kbd>J</kbd><kbd>K</kbd> 选择 <kbd>A</kbd> 通过 <kbd>X</kbd> 拒绝</span></div>
+  <div id="list">
+   <div class="it sel" data-k="a"><div class="in"><div class="ic a">⚑</div><div style="flex:1"><div class="t">申请挂载仓库 risk-service</div><div class="s">PROJ-1288 · 开发 · 不在服务地图建议内，用于核对风控回调字段</div>
+     <div class="acts"><button class="btn p" data-do="ok">允许本任务</button><button class="btn" data-do="ro">只读挂载</button><button class="btn d" data-do="no">拒绝</button></div></div></div></div>
+   <div class="it" data-k="g"><div class="in"><div class="ic g">✎</div><div style="flex:1"><div class="t">技术方案草稿已就绪，待发布并 @leader</div><div class="s">PROJ-1291 · 设计 · 模板 7 章节已填完 6 章</div>
+     <div class="acts"><button class="btn p" data-go="design">查看方案</button><button class="btn" data-do="later">稍后</button></div></div></div></div>
+   <div class="it" data-k="r"><div class="in"><div class="ic r">✕</div><div style="flex:1"><div class="t">order-service · ci 失败</div><div class="s">PROJ-1275 · 部署 · <span class="code">RefundIdempotentTest — expected 1 but was 2</span></div>
+     <div class="acts"><button class="btn p" data-do="back">带日志回到开发</button><button class="btn" data-do="log">查看日志</button></div></div></div></div>
+  </div>
+  <div class="empty" id="empty">✓ 全部处理完了，agents 在继续工作</div>
+  <div class="auto" id="auto">▸ 已自动放行 12 项（任务目录内读写、只读命令）· 点击展开审计<div class="autol" id="autol">12:01 read refund-service/…/RefundHandler.java<br>12:02 edit order-service/…/OrderRefundClient.java<br>12:03 run mvn -q test -pl refund-core<br>… 另 9 项</div></div>
+  <div class="toast" id="t1"></div>
+ </div>
+
+ <div class="pane" id="p-release">
+  <div class="hd"><b>Release 2027.01</b><span class="chip">→ test1</span><span class="chip mono">develop/2027.01</span><span class="sp"></span><button class="btn">导出进度</button></div>
+  <div class="tiles"><div class="tile"><b>9</b><span>任务总数</span></div><div class="tile"><b style="color:var(--gr)">2</b><span>已提测</span></div><div class="tile"><b style="color:var(--rd)">2</b><span>阻塞中</span></div><div class="tile"><b>3 天</b><span>距提测截止</span></div></div>
+  <div class="seg" id="seg"><i style="background:var(--mu)" data-w="22"></i><i style="background:var(--bl)" data-w="22"></i><i style="background:var(--vi)" data-w="11"></i><i style="background:var(--am)" data-w="22"></i><i style="background:var(--gr)" data-w="23"></i></div>
+  <div class="legend"><span><i style="background:var(--mu)"></i>设计</span><span><i style="background:var(--bl)"></i>开发</span><span><i style="background:var(--vi)"></i>自测</span><span><i style="background:var(--am)"></i>部署</span><span><i style="background:var(--gr)"></i>提测</span></div>
+  <div class="board" id="board"></div>
+  <div class="pick" id="pick">点一张卡片查看详情</div>
+ </div>
+
+ <div class="pane" id="p-design">
+  <div class="hd"><b>PROJ-1291 对账页筛选</b><span class="chip">设计</span><span class="stt w" id="dst">agent 撰写中</span><span class="sp"></span><button class="btn" id="regen">↻ 重新生成</button></div>
+  <div class="dg">
+   <div class="doc"><h3>技术方案：对账页多条件筛选</h3><div class="meta">Confluence 草稿 · 模板：技术方案 v3 · 来源：Jira + 服务地图</div><div id="docbody"></div></div>
+   <div class="side2">
+    <div class="box"><h5 style="margin-top:0"><span>涉及仓库（确认后挂载）</span></h5><div id="repos"></div></div>
+    <div class="box"><h5 style="margin-top:0"><span>模板完整度</span><span id="cc">0/7</span></h5><div id="cl"></div></div>
+    <button class="btn p" id="pub" style="width:100%" disabled>发布到 Confluence 并 @leader</button>
+   </div>
+  </div>
+  <div class="toast" id="t2"></div>
+ </div>
+</div></div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function show(p){$$('.ni[data-p]').forEach(function(n){n.className='ni'+(n.getAttribute('data-p')===p?' on':'')});$$('.pane').forEach(function(x){x.className='pane'+(x.id==='p-'+p?' on':'')});
+ if(p==='release')initRelease();if(p==='design')initDesign()}
+$$('.ni[data-p]').forEach(function(n){n.onclick=function(){show(n.getAttribute('data-p'))}});
+function toast(id,t){var e=$(id);e.textContent=t;e.className='toast on';setTimeout(function(){e.className='toast'},2400)}
+/* inbox */
+function items(){return $$('#list .it:not(.gone)')}
+function sel(i){var a=items();if(!a.length)return;i=Math.max(0,Math.min(a.length-1,i));items().forEach(function(x){x.classList.remove('sel')});a[i].classList.add('sel')}
+function curIdx(){var a=items();for(var i=0;i<a.length;i++)if(a[i].classList.contains('sel'))return i;return 0}
+function remove(el,msg){var idx=curIdx();el.style.maxHeight=el.scrollHeight+'px';requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('gone')})});
+ setTimeout(function(){var n=items().length;$('#ibdg').textContent=n;$('#icount').textContent=n+' 项';if(n===0){$('#ibdg').className='bdg';$('#empty').className='empty on'}else sel(idx)},380);if(msg)toast('#t1',msg)}
+var msgs={ok:'已允许：risk-service 本任务内可读写，agent 继续',ro:'已只读挂载 risk-service',no:'已拒绝，agent 将改用其他方式',later:'已推迟，稍后提醒',back:'已新建「开发 #2」会话并带入失败日志',log:'日志已在右侧面板打开（示意）'};
+$('#list').onclick=function(e){var b=e.target.closest('button');if(!b)return;var it=b.closest('.it');
+ if(b.getAttribute('data-go')){show('design');return}
+ var k=b.getAttribute('data-do');remove(it,msgs[k]);};
+$('#m').onkeydown=function(e){if(!$('#p-inbox').classList.contains('on'))return;var k=e.key.toLowerCase(),i=curIdx();
+ if(k==='j')sel(i+1);else if(k==='k')sel(i-1);else if(k==='a'||k==='x'){var it=items()[i];if(it){var btn=it.querySelector(k==='a'?'.btn.p':'.btn.d')||it.querySelector('.btn.p');if(btn)btn.click()}}};
+$('#auto').onclick=function(){$('#autol').classList.toggle('on')};
+/* release */
+var cols=[['设计',[['PROJ-1291','对账页筛选','a','等待评审'],['PROJ-1310','风控规则配置','n','未开始']]],['开发',[['PROJ-1288','退款幂等','b','运行中'],['PROJ-1295','账单导出前端','b','运行中']]],['自测',[['PROJ-1280','汇率缓存','a','gate 重跑中']]],['部署',[['PROJ-1275','汇率缓存回滚','r','ci 失败'],['PROJ-1269','对账任务','b','构建中']]],['提测',[['PROJ-1250','优惠券叠加','g','已交 QA'],['PROJ-1262','账户限额','g','已交 QA']]]];
+var relInit=false;
+function initRelease(){if(!relInit){relInit=true;$('#board').innerHTML=cols.map(function(c){return '<div class="col"><h6><span>'+c[0]+'</span><span>'+c[1].length+'</span></h6>'+c[1].map(function(t){return '<div class="kc" data-k="'+t[0]+'"><div class="k">'+t[0]+'</div><div class="n">'+t[1]+'</div><div class="f"><span class="dot '+t[2]+'"></span>'+t[3]+'</div></div>'}).join('')+'</div>'}).join('');
+  $('#board').onclick=function(e){var c=e.target.closest('.kc');if(!c)return;$$('.kc').forEach(function(x){x.classList.remove('sel')});c.classList.add('sel');$('#pick').innerHTML='<b>'+c.querySelector('.k').textContent+'</b> '+c.querySelector('.n').textContent+' · '+c.querySelector('.f').textContent+' <button class="btn" style="margin-left:8px">打开任务 →</button>'}}
+ $$('#seg i').forEach(function(i){i.style.width='0'});$$('.kc').forEach(function(k){k.classList.remove('in')});
+ setTimeout(function(){$$('#seg i').forEach(function(i){i.style.width=i.getAttribute('data-w')+'%'});$$('.kc').forEach(function(k,n){setTimeout(function(){k.classList.add('in')},n*70)})},60)}
+/* design */
+var secs=[['背景与目标','对账页目前只能按日期筛选，运营需要按渠道、状态、金额区间多条件组合，并支持导出当前筛选结果。','Jira PROJ-1291'],['方案概述','前端在 recon-web 新增筛选面板，后端 recon-service 扩展 /recon/list 查询参数，使用动态条件构建，避免新增接口。','recon-service/…/ReconQuery.java'],['接口变更','GET /recon/list 新增 channel、status、amountMin、amountMax；兼容旧调用，缺省值保持原行为。','recon-service'],['数据与性能','为 (channel, status, created_at) 建组合索引；金额区间走范围扫描，单页上限 200 条。','DDL 草案'],['风险与回滚','索引变更需在低峰执行；若查询耗时 P95 > 800ms，回退到仅日期筛选的开关。',''],['UT 与 TC 计划','UT 覆盖动态条件拼装与边界值；TC 覆盖多条件组合、空结果、导出一致性。','TC 模板'],['待确认事项','risk-service 的状态枚举是否需要对齐，需 leader 评审时确认。','']];
+var repos=[['recon-service',0.95,1],['recon-web',0.91,1],['order-service',0.62,0],['risk-service',0.41,0]];
+var dRun=0,dInit=false;
+async function initDesign(){if(dInit)return;dInit=true;runDoc()}
+async function runDoc(){var id=++dRun;$('#docbody').innerHTML='';$('#pub').disabled=true;$('#pub').textContent='发布到 Confluence 并 @leader';$('#dst').className='stt w';$('#dst').textContent='agent 撰写中';$('#cc').textContent='0/7';
+ $('#cl').innerHTML=secs.map(function(s,i){return '<div class="chk" id="k'+i+'"><span class="b">✓</span>'+s[0]+'</div>'}).join('');
+ $('#repos').innerHTML=repos.map(function(r,i){return '<div class="rp'+(r[2]?' on':'')+'" data-i="'+i+'"><span class="tg"></span><span>'+r[0]+'</span><span class="cf">'+Math.round(r[1]*100)+'%</span></div>'}).join('');
+ $('#repos').onclick=function(e){var r=e.target.closest('.rp');if(r)r.classList.toggle('on')};
+ for(var i=0;i<secs.length;i++){if(id!==dRun)return;var s=secs[i];var d=document.createElement('div');d.className='sec';d.innerHTML='<h4>'+(i+1)+'. '+s[0]+'</h4><p class="cur"></p>';$('#docbody').appendChild(d);var p=d.querySelector('p'),t=s[1];
+  for(var c=0;c<t.length;c+=3){if(id!==dRun)return;p.textContent=t.slice(0,c+3);await sleep(16)}
+  p.className='';if(s[2]){var r=document.createElement('span');r.className='ref';r.textContent=s[2];p.appendChild(r)}
+  $('#k'+i).className='chk ok';$('#cc').textContent=(i+1)+'/7';await sleep(160)}
+ $('#dst').className='stt p';$('#dst').textContent='待你确认并发布';$('#pub').disabled=false}
+$('#regen').onclick=function(){runDoc()};
+$('#pub').onclick=async function(){var b=$('#pub');b.disabled=true;b.textContent='发布到 Confluence…';await sleep(900);b.textContent='@Wang Fang 请求评审…';await sleep(900);b.textContent='✓ 已发布，等待 Wang Fang 评审';$('#dst').className='stt p';$('#dst').textContent='等待评审';toast('#t2','已写入 Confluence 并在文末 @Wang Fang；评审通过后自动进入开发阶段')};
+})();
+</script>
+</body></html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+.m{--bg:var(--background,#fff);--cd:var(--card,#fafafa);--fg:var(--foreground,#171717);--mu:var(--muted-foreground,#737373);--bd:var(--border,#e5e5e5);--c2:var(--muted,#f1f1f2);
+ --gr:#22a447;--am:#d98e04;--rd:#e5484d;--bl:#3b82f6;
+ font-family:var(--font-sans,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif);font-size:13px;line-height:1.6;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;overflow:hidden;position:relative}
+@media (prefers-color-scheme:dark){.m{--bg:var(--background,#141415);--cd:var(--card,#1d1d20);--fg:var(--foreground,#e8e8ea);--mu:var(--muted-foreground,#8b8b93);--bd:var(--border,#2b2b30);--c2:var(--muted,#26262a)}}
+.m *{box-sizing:border-box}
+.tabs{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--bd);font-size:12px}
+.tab{display:flex;gap:6px;align-items:center;background:var(--c2);padding:3px 10px;border-radius:7px;max-width:260px}
+.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mu);flex:none}.dot.run{background:var(--bl);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.sc{height:430px;overflow-y:auto;padding:16px 56px 16px 22px;scroll-behavior:smooth;position:relative}
+.sc::-webkit-scrollbar{width:0}
+.msg{margin-bottom:14px;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.u{display:flex;justify-content:flex-end}
+.u .b{background:var(--c2);border-radius:14px;padding:6px 14px;max-width:80%}
+.a{max-width:92%}
+.a p{margin:0 0 6px}
+.a code,.cmd{font-family:var(--font-mono,ui-monospace,Menlo,Consolas,monospace);font-size:11.5px;background:var(--c2);padding:1px 5px;border-radius:4px}
+.acts{display:flex;gap:10px;color:var(--mu);font-size:11px;margin-top:2px;opacity:0;transition:opacity .15s;align-items:center}
+.msg:hover .acts,.msg.last .acts{opacity:1}
+.acts button{background:none;border:0;color:var(--mu);cursor:pointer;font:inherit;padding:0}
+.acts button:hover{color:var(--fg)}
+.fold{color:var(--mu);font-size:12px;cursor:pointer;user-select:none;margin:2px 0 6px;display:inline-flex;gap:5px;align-items:center}
+.fold:hover{color:var(--fg)}
+.fold .ch{display:inline-block;transition:transform .2s}.fold.open .ch{transform:rotate(90deg)}
+.tools{display:none;margin:0 0 8px 2px;padding-left:10px;border-left:2px solid var(--bd);font-size:11.5px;color:var(--mu)}
+.tools.open{display:block;animation:in .2s}
+.tools div{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{color:var(--mu);font-size:12px;margin-bottom:10px}
+.live .row{display:flex;gap:8px;align-items:center;margin:3px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spin{width:12px;height:12px;border:2px solid var(--bd);border-top-color:var(--fg);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.info{color:var(--mu);font-size:12px}
+.q{display:inline-block;font-size:11px;border:1px dashed var(--bd);border-radius:10px;padding:0 8px;color:var(--mu);margin-top:3px}
+.mini{position:absolute;right:8px;top:44px;width:36px;height:430px;pointer-events:none}
+.mini .rail{position:absolute;inset:8px 6px;pointer-events:auto}
+.tick{position:absolute;right:0;height:2px;width:10px;background:var(--bd);border-radius:2px;cursor:pointer;transition:all .15s}
+.tick.a{width:16px;background:var(--mu)}
+.tick.on{width:22px;background:var(--fg)}
+.tick:hover{width:22px;background:var(--fg)}
+.tick:before{content:"";position:absolute;inset:-5px -4px}
+.pv{position:absolute;right:30px;background:var(--fg);color:var(--bg);font-size:11px;padding:3px 8px;border-radius:6px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .12s;pointer-events:none}
+.comp{margin:0 14px 10px;border:1px solid var(--bd);background:var(--cd);border-radius:12px;padding:8px 10px 6px;position:relative}
+.comp textarea{width:100%;border:0;outline:0;background:none;color:var(--fg);font:inherit;resize:none;height:38px;display:block}
+.bar{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px}
+.ib{border:0;background:none;color:var(--mu);cursor:pointer;padding:3px 6px;border-radius:6px;font:inherit;display:flex;gap:4px;align-items:center}
+.ib:hover{background:var(--c2);color:var(--fg)}
+.sp{flex:1}
+.send{width:28px;height:28px;border-radius:50%;border:0;background:var(--fg);color:var(--bg);cursor:pointer;font-size:13px;transition:transform .15s}
+.send:active{transform:scale(.9)}
+.send.stop{background:var(--rd);color:#fff}
+.ring{--v:0;width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--bl) calc(var(--v)*1%),var(--c2) 0);display:inline-block;position:relative;vertical-align:middle}
+.ring:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--cd)}
+.pop{position:absolute;bottom:calc(100% + 6px);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:4px;min-width:190px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;z-index:9;font-size:12px;color:var(--fg)}
+.pop.on{display:block;animation:in .15s}
+.pop div.it{padding:5px 9px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.pop div.it:hover,.pop div.it.sel{background:var(--c2)}
+.pop small{color:var(--mu)}
+.eff{display:flex;gap:2px;margin:4px;background:var(--c2);padding:2px;border-radius:7px}
+.eff span{flex:1;text-align:center;padding:2px 0;border-radius:5px;cursor:pointer;color:var(--mu)}
+.eff span.on{background:var(--bg);color:var(--fg)}
+.st{display:flex;gap:14px;padding:5px 14px;border-top:1px solid var(--bd);font-size:11px;color:var(--mu)}
+.l{position:relative}
+</style></head><body>
+<div class="m" id="m">
+ <div class="tabs"><div class="tab"><i class="dot" id="dot"></i><span id="title">新会话</span></div><span style="flex:1"></span><span class="info">Task PROJ-1288 · 开发</span></div>
+ <div class="sc" id="sc"></div>
+ <div class="mini"><div class="rail" id="rail"></div><div class="pv" id="pv"></div></div>
+ <div class="comp">
+  <textarea id="inp" placeholder="有问题尽管问，@ 引用文件，/ 使用命令"></textarea>
+  <div class="bar">
+   <div class="l"><button class="ib" data-p="pa" title="添加">＋</button><div class="pop" id="pa"><div class="it" data-a="attach">附加文件 <small>⌘U</small></div><div class="it" data-a="img">粘贴截图</div><div class="it" data-a="jira">引用 Jira / Confluence</div></div></div>
+   <div class="l"><button class="ib" data-p="pp" id="permb">🛡 任务内自动</button><div class="pop" id="pp"><div class="it" data-perm="每次询问">每次询问 <small>最安全</small></div><div class="it sel" data-perm="任务内自动">任务内自动 <small>默认</small></div><div class="it" data-perm="全部允许">全部允许 <small>allow-all</small></div></div></div>
+   <span class="sp"></span>
+   <span title="上下文占用" style="display:flex;gap:5px;align-items:center"><i class="ring" id="ring"></i><span id="ctxp">0%</span></span>
+   <div class="l"><button class="ib" data-p="pm" id="modb">Claude Sonnet 5.5 · High ⌄</button>
+    <div class="pop" id="pm" style="right:0"><div class="it sel" data-model="Claude Sonnet 5.5">Claude Sonnet 5.5 <small>1×</small></div><div class="it" data-model="Claude Opus 5.5">Claude Opus 5.5 <small>3×</small></div><div class="it" data-model="GPT-6 Sol">GPT-6 Sol <small>1×</small></div><div class="it" data-model="Auto">Auto</div>
+     <div class="eff" id="eff"><span>Low</span><span>Med</span><span class="on">High</span></div></div></div>
+   <button class="send" id="send" title="发送 / 停止">↑</button>
+  </div>
+  <div class="pop" id="slash" style="left:10px;bottom:calc(100% + 4px)"></div>
+ </div>
+ <div class="st"><span>▣ ryan-mbp</span><span>⎇ feat/PROJ-1288 · 3 个仓库</span><span>premium <b id="pr">0</b></span><span style="margin-left:auto">运行中可继续输入，消息会排队</span></div>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},sc=$('#sc'),inp=$('#inp'),send=$('#send');
+var running=false,aborted=false,queue=[],pr=0,ctx=9,model='Claude Sonnet 5.5',eff='High',msgs=[];
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+var TOOLS=['grep -n "refundAmount" payment-service/src/main/java/**/*.java','view PaymentController.java','view RefundService.java','jira_get PROJ-1288','edit RefundService.java','run_gate payment-service: mvn test','view refund-form.tsx','edit refund-form.tsx'];
+var REPLY=['我先看了 `payment-service` 里退款相关的代码。','退款金额校验目前只在前端做，`RefundService` 没有做上限检查，所以需要在服务端补一层校验，并让前端表单复用同一个错误码。','已修改 `RefundService.java` 和 `refund-form.tsx`，单元测试 12 个全部通过。接下来可以进入自测阶段。'];
+function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function md(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>')}
+function pad(n){return n<10?'0'+n:n}
+function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
+function scroll(){sc.scrollTop=sc.scrollHeight}
+function setRun(v){running=v;send.className='send'+(v?' stop':'');send.textContent=v?'■':'↑';$('#dot').className='dot'+(v?' run':'')}
+function setCtx(v){ctx=v;$('#ring').style.setProperty('--v',v);$('#ctxp').textContent=Math.round(v)+'%'}
+function addUser(t){var d=document.createElement('div');d.className='msg u';d.innerHTML='<div class="b">'+esc(t)+'</div>';sc.appendChild(d);msgs.push({el:d,t:t,u:1});drawMini();scroll()}
+function drawMini(){var rail=$('#rail');rail.innerHTML='';var H=sc.scrollHeight||1;msgs.forEach(function(m,i){var t=document.createElement('div');t.className='tick'+(m.u?'':' a');t.style.top=(m.el.offsetTop/H*100)+'%';t.onmouseenter=function(){var p=$('#pv');p.textContent=(m.u?'你：':'Copilot：')+m.t;p.style.top=(t.offsetTop+44)+'px';p.style.opacity=1};t.onmouseleave=function(){$('#pv').style.opacity=0};t.onclick=function(){sc.scrollTo({top:m.el.offsetTop-12})};rail.appendChild(t);m.tick=t});hl()}
+function hl(){var y=sc.scrollTop+40,cur=null;msgs.forEach(function(m){if(m.el.offsetTop<=y)cur=m;m.tick&&m.tick.classList.remove('on')});if(cur&&cur.tick)cur.tick.classList.add('on')}
+sc.addEventListener('scroll',hl);
+async function turn(text){
+ setRun(true);aborted=false;var t0=Date.now();
+ var live=document.createElement('div');live.className='live msg';live.innerHTML='<div class="row"><i class="spin"></i><b id="lw">已工作 0s</b></div><div class="row" id="lt"></div><div class="row" id="lk">思考中</div>';sc.appendChild(live);scroll();
+ var tools=[],timer=setInterval(function(){var e=live.querySelector('#lw');if(e)e.textContent='已工作 '+Math.round((Date.now()-t0)/1000)+'s'},500);
+ var n=2+Math.floor(Math.random()*4);
+ for(var i=0;i<n&&!aborted;i++){var tl=TOOLS[(i+Math.floor(Math.random()*3))%TOOLS.length];tools.push(tl);live.querySelector('#lt').innerHTML='🔧 正在使用 '+tools.length+' 个工具 <span class="cmd">'+esc(tl)+'</span>';live.querySelector('#lk').textContent=i%2?'思考中':'正在阅读代码';pr+=1;$('#pr').textContent=pr;setCtx(Math.min(95,ctx+4+Math.random()*5));scroll();await sleep(700+Math.random()*500)}
+ clearInterval(timer);var sec=Math.max(1,Math.round((Date.now()-t0)/1000));
+ if(aborted){live.innerHTML='<div class="fold" style="cursor:default">'+sec+'s 后中断</div><div class="info">Info: Operation cancelled by user</div><div class="acts" style="opacity:1"><span>'+now()+'</span></div>';msgs.push({el:live,t:'已中断'});drawMini();setRun(false);return next()}
+ live.remove();
+ var d=document.createElement('div');d.className='msg';var det=tools.map(function(x){return '<div>🔧 '+esc(x)+'</div>'}).join('');
+ d.innerHTML='<div class="fold"><span class="ch">›</span>已工作 '+sec+'s · '+tools.length+' 个工具</div><div class="tools">'+det+'</div><div class="a"></div><div class="acts"><button data-c="copy">复制</button><button data-c="fork">从这里分叉</button><button data-c="rew">回退到此处</button><span>'+now()+'</span></div>';
+ d.querySelector('.fold').onclick=function(){this.classList.toggle('open');d.querySelector('.tools').classList.toggle('open');drawMini()};
+ d.querySelectorAll('.acts button').forEach(function(b){b.onclick=function(){var m={copy:'已复制',fork:'已分叉为新会话（演示）',rew:'已回退到此消息之前的文件快照（演示）'}[b.dataset.c];b.textContent=m;setTimeout(function(){b.textContent={copy:'复制',fork:'从这里分叉',rew:'回退到此处'}[b.dataset.c]},1200)}});
+ sc.querySelectorAll('.msg.last').forEach(function(x){x.classList.remove('last')});d.classList.add('last');
+ sc.appendChild(d);msgs.push({el:d,t:REPLY[1]});var a=d.querySelector('.a');
+ for(var p=0;p<REPLY.length&&!aborted;p++){var para=document.createElement('p');a.appendChild(para);var s=REPLY[p];for(var c=0;c<s.length;c+=2){para.innerHTML=md(s.slice(0,c+2));scroll();await sleep(14)}}
+ setCtx(ctx+3);if(msgs.filter(function(m){return m.u}).length===1)$('#title').textContent=text.slice(0,18)+(text.length>18?'…':'');
+ drawMini();setRun(false);next()}
+function next(){if(queue.length){var q=queue.shift();q.el.remove();addUser(q.t);turn(q.t)}}
+function submit(){var t=inp.value.trim();if(!t)return;inp.value='';closeAll();
+ if(running){var c=document.createElement('div');c.className='msg u';c.innerHTML='<div style="text-align:right"><div class="b" style="display:inline-block;text-align:left">'+esc(t)+'</div><br><div class="q">排队中 · 当前任务完成后发送</div></div>';sc.appendChild(c);queue.push({t:t,el:c});scroll();return}
+ addUser(t);turn(t)}
+send.onclick=function(){if(running){aborted=true}else submit()};
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}if(e.key==='Escape'&&running)aborted=true});
+function closeAll(){document.querySelectorAll('.pop').forEach(function(p){p.classList.remove('on')})}
+document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var p=document.getElementById(b.dataset.p),o=p.classList.contains('on');closeAll();if(!o)p.classList.add('on')}});
+document.addEventListener('click',function(e){if(!e.target.closest('.pop'))closeAll()});
+document.querySelectorAll('[data-perm]').forEach(function(i){i.onclick=function(){document.querySelectorAll('[data-perm]').forEach(function(x){x.classList.remove('sel')});i.classList.add('sel');$('#permb').textContent='🛡 '+i.dataset.perm;closeAll()}});
+document.querySelectorAll('[data-model]').forEach(function(i){i.onclick=function(e){e.stopPropagation();document.querySelectorAll('[data-model]').forEach(function(x){x.classList.remove('sel')});i.classList.add('sel');model=i.dataset.model;$('#modb').textContent=model+' · '+eff+' ⌄'}});
+$('#eff').onclick=function(e){e.stopPropagation();var s=e.target.closest('span');if(!s)return;[].forEach.call($('#eff').children,function(x){x.classList.remove('on')});s.classList.add('on');eff=s.textContent;$('#modb').textContent=model+' · '+eff+' ⌄'};
+var CMDS=[['/compact','压缩上下文'],['/plan','先出方案再改代码'],['/model','切换模型'],['/fork','分叉当前会话'],['/review','让 reviewer 审查改动'],['/clear','清空上下文']],FILES=[['@RefundService.java','payment-service'],['@refund-form.tsx','web-portal'],['@PROJ-1288','Jira']];
+inp.addEventListener('input',function(){var v=inp.value,p=$('#slash'),list=null;if(/^\/\S*$/.test(v))list=CMDS.filter(function(c){return c[0].indexOf(v)===0});else if(/@\S*$/.test(v)){var q=v.match(/@\S*$/)[0];list=FILES.filter(function(c){return c[0].toLowerCase().indexOf(q.toLowerCase())===0})}
+ if(list&&list.length){p.innerHTML=list.map(function(c){return '<div class="it" data-ins="'+c[0]+'">'+c[0]+' <small>'+c[1]+'</small></div>'}).join('');p.classList.add('on');p.querySelectorAll('.it').forEach(function(i){i.onclick=function(e){e.stopPropagation();inp.value=inp.value.replace(/(\/\S*|@\S*)$/,i.dataset.ins+' ');p.classList.remove('on');inp.focus()}})}else p.classList.remove('on')});
+addUser('把退款金额的校验补到服务端，前端复用同一个错误码');turn('把退款金额的校验补到服务端，前端复用同一个错误码');
+})();
+</script></body></html>

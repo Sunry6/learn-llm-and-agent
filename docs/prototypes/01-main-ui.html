@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+.m{--bg:#141415;--side:#19191b;--card:#1d1d20;--card2:#232327;--bd:#2b2b30;--tx:#e8e8ea;--mu:#8b8b93;--mu2:#62626a;--gr:#3fb950;--am:#e3a008;--rd:#f0524a;--bl:#5aa9ff;--vi:#a78bfa;
+ font-family:var(--font-sans,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif);font-size:12.5px;line-height:1.45;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;overflow:hidden;padding:0}
+.m *{box-sizing:border-box}
+.t{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:var(--side);border-bottom:1px solid var(--bd)}
+.dot3 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.t .ttl{color:var(--mu);font-size:12px;margin-left:8px}
+.body{display:grid;grid-template-columns:236px minmax(320px,1fr) 290px;min-height:560px}
+.side{background:var(--side);border-right:1px solid var(--bd);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;color:var(--tx);white-space:nowrap}
+.row.mu{color:var(--mu)}
+.row.hl{background:#e3a00818;color:#f3c14e}
+.row .sp{flex:1}
+.badge{font-size:10.5px;padding:0 6px;border-radius:9px;background:var(--card2);color:var(--mu)}
+.badge.am{background:#e3a00826;color:#f3c14e}
+.cap{margin:12px 8px 4px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu2);display:flex;justify-content:space-between}
+.sd{width:8px;height:8px;border-radius:50%;flex:none}
+.sd.g{background:var(--gr)}.sd.a{background:var(--am)}.sd.r{background:var(--rd)}.sd.b{background:var(--bl);box-shadow:0 0 0 3px #5aa9ff22}.sd.n{background:var(--mu2)}
+.task{border-radius:8px;padding:6px 8px}
+.task.sel{background:var(--card);border:1px solid var(--bd);padding:6px 8px}
+.task .n{display:flex;align-items:center;gap:8px;font-weight:500}
+.task .s{color:var(--mu2);font-size:11px;margin:1px 0 4px 16px}
+.sess{display:flex;align-items:center;gap:7px;margin-left:16px;padding:2px 0;color:var(--mu);font-size:11.5px}
+.sess .sp{flex:1}.sess em{font-style:normal;color:var(--mu2);font-size:10.5px}
+.main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.hd{padding:10px 16px 0;border-bottom:1px solid var(--bd)}
+.hd .l1{display:flex;align-items:center;gap:8px}
+.hd .l1 b{font-size:14px}
+.chip{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--card2);color:var(--mu);border:1px solid var(--bd)}
+.chip.k{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px}
+.stages{display:flex;gap:2px;margin-top:10px}
+.stg{padding:6px 12px;color:var(--mu);border-bottom:2px solid transparent;display:flex;gap:6px;align-items:center}
+.stg.ok{color:var(--gr)}
+.stg.cur{color:var(--tx);border-bottom-color:var(--tx)}
+.chat{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px}
+.card .h{color:var(--mu);font-size:11px;margin-bottom:3px}
+.fold{color:var(--mu);display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bd);padding-bottom:7px}
+.tool{display:flex;align-items:center;gap:8px;color:var(--mu)}
+.tool code,.code{font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;color:var(--tx)}
+.tool .sp{flex:1}
+.add{color:var(--gr);font-family:var(--font-mono,monospace);font-size:11px}.del{color:var(--rd);font-family:var(--font-mono,monospace);font-size:11px}
+.pillrepo{display:inline-flex;gap:5px;align-items:center;font-family:var(--font-mono,monospace);font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--bd);background:var(--card2)}
+.ask{border:1px solid #e3a00855;background:#e3a0080f;border-radius:10px;padding:10px 12px}
+.ask .btn{display:inline-block;margin-top:8px;margin-right:6px;padding:3px 11px;border-radius:7px;border:1px solid var(--bd);background:var(--card2)}
+.ask .btn.p{background:var(--tx);color:#111;border-color:var(--tx);font-weight:600}
+.compose{margin:0 16px 14px;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 12px}
+.compose .ph{color:var(--mu2)}
+.compose .f{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mu);font-size:11.5px}
+.compose .sp{flex:1}
+.send{width:24px;height:24px;border-radius:50%;background:var(--tx);color:#111;display:grid;place-items:center;font-weight:700}
+.right{background:var(--side);border-left:1px solid var(--bd);padding:10px 12px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:4px}
+.tab{padding:3px 10px;border-radius:7px;color:var(--mu)}
+.tab.on{background:var(--card2);color:var(--tx)}
+.sec h5{margin:0 0 6px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu2);font-weight:600;display:flex;justify-content:space-between}
+.chk{display:flex;gap:8px;padding:2px 0;color:var(--mu)}
+.chk.ok{color:var(--tx)}
+.ck{width:14px;height:14px;border-radius:4px;border:1px solid var(--mu2);flex:none;display:grid;place-items:center;font-size:10px;margin-top:1px}
+.chk.ok .ck{background:var(--gr);border-color:var(--gr);color:#0a0a0a}
+.tree{font-family:var(--font-mono,monospace);font-size:11.5px;color:var(--mu)}
+.tree div{padding:1px 0;display:flex;gap:6px}
+.tree .rp{color:var(--tx);margin-top:3px}
+.tree .ed{color:var(--tx)}
+.tree .rd{color:var(--mu)}
+.tree .sp{flex:1}
+.ag{display:flex;align-items:center;gap:8px;padding:3px 0}
+.tag{font-size:10.5px;padding:0 6px;border-radius:5px}
+.status{display:flex;gap:16px;align-items:center;height:28px;padding:0 12px;background:var(--side);border-top:1px solid var(--bd);color:var(--mu);font-size:11px}
+.bar{width:60px;height:4px;border-radius:3px;background:var(--card2);display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mu)}
+</style></head><body>
+<div class="m">
+ <div class="t"><span class="dot3"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="ttl">copilot-code</span></div>
+ <div class="body">
+  <div class="side">
+   <div class="row mu">⌕ 搜索 <span class="sp"></span><span class="badge">⌘K</span></div>
+   <div class="row hl">◔ 待你处理 <span class="sp"></span><span class="badge am">3</span></div>
+   <div class="row mu">▤ Release 总览</div>
+
+   <div class="cap"><span>Release 2027.01</span><span>test1</span></div>
+   <div class="task sel">
+     <div class="n"><span class="sd b"></span>PROJ-1288 退款幂等</div>
+     <div class="s">develop/2027.01 · 3 仓库</div>
+     <div class="sess"><span class="sd g"></span>设计<span class="sp"></span><em>sonnet-5.5 · 2d</em></div>
+     <div class="sess" style="color:var(--tx)"><span class="sd b"></span>开发<span class="sp"></span><em>sonnet-5.5 · now</em></div>
+     <div class="sess"><span class="sd n"></span>review<span class="sp"></span><em>待触发</em></div>
+   </div>
+   <div class="task"><div class="n"><span class="sd a"></span>PROJ-1291 对账页筛选</div><div class="s">设计 · 等待评审 @leader</div></div>
+   <div class="task"><div class="n"><span class="sd r"></span>PROJ-1275 汇率缓存</div><div class="s">部署 · order-service ci 失败</div></div>
+
+   <div class="cap"><span>Release 2027.02</span><span>test2</span></div>
+   <div class="task"><div class="n"><span class="sd n"></span>PROJ-1302 账单导出</div><div class="s">未开始</div></div>
+   <div style="flex:1"></div>
+   <div class="row mu">⚙ 设置 <span class="sp"></span>◐</div>
+  </div>
+
+  <div class="main">
+   <div class="hd">
+     <div class="l1"><b>PROJ-1288 退款幂等</b><span class="chip k">jira</span><span class="chip k">tech-design</span><span class="chip">label: release/2027.01</span></div>
+     <div class="stages">
+       <div class="stg ok">✓ 设计</div><div class="stg cur">● 开发</div><div class="stg">自测</div><div class="stg">部署</div><div class="stg">提测</div>
+     </div>
+   </div>
+   <div class="chat">
+     <div class="card"><div class="h">来自 Jira · 任务</div>退款接口在重试时可能重复扣款，需要按 订单号+退款单号 做幂等，覆盖 refund / order 服务及前端提示。</div>
+     <div class="fold">▸ Worked for 38s · 读取设计文档，建立实现计划</div>
+     <div class="tool">▤ 挂载仓库 <span class="pillrepo">refund-service</span><span class="pillrepo">order-service</span><span class="pillrepo">web-portal</span></div>
+     <div class="tool">✎ Edited <code>refund-service/…/RefundHandler.java</code><span class="sp"></span><span class="add">+42</span> <span class="del">−8</span></div>
+     <div class="tool">⌘ Ran <code>mvn -q test -pl refund-core</code><span class="sp"></span><span style="color:var(--gr)">✓ 自动放行</span></div>
+     <div class="ask">
+       <b style="color:#f3c14e">需要你确认</b> · 申请挂载 <span class="pillrepo">risk-service</span>
+       <div style="color:var(--mu);margin-top:3px">不在服务地图建议内，用于核对风控回调字段。</div>
+       <span class="btn p">允许本任务</span><span class="btn">只读挂载</span><span class="btn">拒绝</span>
+     </div>
+     <div class="tool" style="color:var(--mu2)">… 正在分析 order-service 的幂等键传递</div>
+   </div>
+   <div class="compose"><div class="ph">插话纠偏，例如：幂等键用 orderId + refundNo，不要新增表</div>
+     <div class="f">＋ <span>🛡 任务目录内自动放行</span><span class="sp"></span><span>claude-sonnet-5.5 ⌄</span><span class="send">↑</span></div></div>
+  </div>
+
+  <div class="right">
+   <div class="tabs"><span class="tab on">概览</span><span class="tab">Diff</span><span class="tab">部署</span><span class="tab">文档</span></div>
+   <div class="sec"><h5><span>阶段出口</span><span>1/3</span></h5>
+     <div class="chk ok"><span class="ck">✓</span>设计评审已通过</div>
+     <div class="chk"><span class="ck"></span>变更摘要已生成</div>
+     <div class="chk"><span class="ck"></span>reviewer 无阻塞问题</div></div>
+   <div class="sec"><h5><span>agent 碰过的文件</span><span>5</span></h5>
+     <div class="tree">
+       <div class="rp">▾ refund-service</div>
+       <div class="ed">&nbsp;&nbsp;✎ RefundHandler.java<span class="sp"></span><span class="add">+42</span></div>
+       <div class="ed">&nbsp;&nbsp;✎ RefundIdempotentKey.java<span class="sp"></span><span class="add">+31</span></div>
+       <div class="rd">&nbsp;&nbsp;◦ RefundService.java</div>
+       <div class="rp">▾ order-service</div>
+       <div class="rd">&nbsp;&nbsp;◦ OrderRefundClient.java</div>
+       <div class="rp">▸ web-portal</div>
+     </div></div>
+   <div class="sec"><h5><span>Agents</span></h5>
+     <div class="ag"><span class="sd b"></span>主 agent<span class="tag" style="background:#5aa9ff22;color:var(--bl)">sonnet-5.5</span></div>
+     <div class="ag"><span class="sd n"></span>reviewer<span class="tag" style="background:#a78bfa22;color:var(--vi)">gpt-6-sol</span><span style="color:var(--mu2);font-size:11px">开发完成后</span></div></div>
+   <div class="sec"><h5><span>一键 Actions</span></h5>
+     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">▶ 本地 gate</span><span class="chip">▶ UI 自查</span><span class="chip">▶ 联调环境</span></div></div>
+  </div>
+ </div>
+ <div class="status"><span><span class="bar"><i style="width:28%"></i></span>本月 142 premium 请求</span><span>harness v0.3 · backend</span><span style="flex:1"></span><span style="color:var(--gr)">● VPN 已连接</span></div>
+</div>
+</body></html>

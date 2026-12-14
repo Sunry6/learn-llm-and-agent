@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+.m{--bg:#141415;--card:#1d1d20;--card2:#232327;--bd:#2b2b30;--tx:#e8e8ea;--mu:#8b8b93;--mu2:#62626a;--gr:#3fb950;--am:#e3a008;--rd:#f0524a;--bl:#5aa9ff;
+ font-family:var(--font-sans,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif);font-size:12.5px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.m *{box-sizing:border-box}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top b{font-size:14px}
+.chip{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--card2);color:var(--mu);border:1px solid var(--bd)}
+.stages{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
+.stg{padding:6px 12px;color:var(--mu);border-bottom:2px solid transparent}
+.stg.ok{color:var(--gr)}.stg.cur{color:var(--tx);border-bottom-color:var(--tx)}
+.lane{display:grid;grid-template-columns:150px 1fr;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}
+.lane:last-of-type{border-bottom:0}
+.lane .nm{font-family:var(--font-mono,monospace);font-size:12px}
+.lane .sub{color:var(--mu2);font-size:11px;font-family:var(--font-sans,system-ui)}
+.track{display:flex;align-items:flex-start}
+.node{flex:1;position:relative;text-align:center;font-size:11px;color:var(--mu)}
+.node:not(:last-child)::after{content:"";position:absolute;top:9px;left:calc(50% + 12px);right:calc(-50% + 12px);height:2px;background:var(--bd)}
+.node.done:not(:last-child)::after{background:var(--gr)}
+.node.run:not(:last-child)::after{background:linear-gradient(90deg,var(--bl),var(--bd))}
+.node .c{width:20px;height:20px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;font-size:11px;background:var(--card2);border:2px solid var(--bd);position:relative;z-index:1}
+.node.done .c{background:var(--gr);border-color:var(--gr);color:#0a0a0a}
+.node.run .c{border-color:var(--bl);box-shadow:0 0 0 4px #5aa9ff22;color:var(--bl)}
+.node.fail .c{background:var(--rd);border-color:var(--rd);color:#fff}
+.node.fail{color:var(--rd)}
+.node small{display:block;color:var(--mu2);font-size:10.5px}
+.fb{margin-top:10px;border:1px solid #f0524a55;background:#f0524a0d;border-radius:10px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+.fb .sp{flex:1}
+.btn{padding:3px 11px;border-radius:7px;border:1px solid var(--bd);background:var(--card2);white-space:nowrap}
+.btn.p{background:var(--tx);color:#111;border-color:var(--tx);font-weight:600}
+.code{font-family:var(--font-mono,monospace);font-size:11px;color:var(--mu)}
+</style></head><body>
+<div class="m">
+ <div class="top"><b>PROJ-1275 汇率缓存</b><span class="chip">Release 2027.01 → test1</span><span style="flex:1"></span><span class="chip">自动刷新 · 8s</span></div>
+ <div class="stages"><div class="stg ok">✓ 设计</div><div class="stg ok">✓ 开发</div><div class="stg ok">✓ 自测</div><div class="stg cur">● 部署</div><div class="stg">提测</div></div>
+
+ <div class="lane"><div><div class="nm">rate-service</div><div class="sub">develop/2027.01</div></div>
+  <div class="track">
+   <div class="node done"><div class="c">✓</div>PR 合并<small>#412</small></div>
+   <div class="node done"><div class="c">✓</div>Actions<small>1m 04s</small></div>
+   <div class="node done"><div class="c">✓</div>ci<small>#88</small></div>
+   <div class="node done"><div class="c">✓</div>release<small>#31</small></div>
+   <div class="node done"><div class="c">✓</div>cd<small>test1</small></div>
+  </div></div>
+
+ <div class="lane"><div><div class="nm">order-service</div><div class="sub">develop/2027.01</div></div>
+  <div class="track">
+   <div class="node done"><div class="c">✓</div>PR 合并<small>#977</small></div>
+   <div class="node done"><div class="c">✓</div>Actions<small>58s</small></div>
+   <div class="node fail"><div class="c">✕</div>ci<small>#203 · 测试失败</small></div>
+   <div class="node"><div class="c"></div>release</div>
+   <div class="node"><div class="c"></div>cd</div>
+  </div></div>
+
+ <div class="lane"><div><div class="nm">web-portal</div><div class="sub">develop/2027.01</div></div>
+  <div class="track">
+   <div class="node done"><div class="c">✓</div>PR 合并<small>#150</small></div>
+   <div class="node done"><div class="c">✓</div>Actions<small>41s</small></div>
+   <div class="node run"><div class="c">…</div>ci<small>#57 · 构建中</small></div>
+   <div class="node"><div class="c"></div>release</div>
+   <div class="node"><div class="c"></div>cd</div>
+  </div></div>
+
+ <div class="fb">
+  <div><b style="color:var(--rd)">order-service · ci 失败</b>
+   <div class="code">RefundIdempotentTest.shouldRejectDuplicate — expected 1 but was 2</div></div>
+  <span class="sp"></span>
+  <span class="btn">查看日志</span><span class="btn p">带失败日志回到开发</span>
+ </div>
+</div>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+.m{--bg:var(--background,#fff);--cd:var(--card,#fafafa);--fg:var(--foreground,#171717);--mu:var(--muted-foreground,#737373);--bd:var(--border,#e5e5e5);--c2:var(--muted,#f1f1f2);--ac:var(--accent,#f1f1f2);
+ --gr:#22a447;--am:#d98e04;--rd:#e5484d;--bl:#3b82f6;--vi:#8b5cf6;
+ font-family:var(--font-sans,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif);font-size:12.5px;line-height:1.5;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+@media (prefers-color-scheme:dark){.m{--bg:var(--background,#141415);--cd:var(--card,#1d1d20);--fg:var(--foreground,#e8e8ea);--mu:var(--muted-foreground,#8b8b93);--bd:var(--border,#2b2b30);--c2:var(--muted,#26262a);--ac:var(--accent,#26262a)}}
+.m *{box-sizing:border-box}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hd b{font-size:14px}.sp{flex:1}
+.seg{display:inline-flex;background:var(--c2);border-radius:8px;padding:2px}
+.seg span{padding:3px 12px;border-radius:6px;color:var(--mu);cursor:pointer;transition:all .2s}
+.seg span.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px color-mix(in srgb,var(--fg) 12%,transparent)}
+.btn{padding:4px 12px;border-radius:7px;border:1px solid var(--bd);background:var(--c2);color:var(--fg);cursor:pointer;font:inherit}
+.btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.view{display:none}.view.on{display:block;animation:fade .28s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tile{border:1px solid var(--bd);background:var(--cd);border-radius:10px;padding:9px 12px}
+.tile b{font-size:20px;display:block;line-height:1.25;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mu);font-size:11px}
+.tile i{font-style:normal;font-size:11px;margin-left:6px}
+.card{border:1px solid var(--bd);background:var(--cd);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+h5{margin:0 0 8px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600;display:flex;justify-content:space-between}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--c2)}
+.stack i{display:block;height:100%;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.lg{display:flex;gap:14px;margin-top:7px;color:var(--mu);font-size:11px;flex-wrap:wrap}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+svg{width:100%;display:block;overflow:visible}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+.gauge{display:flex;align-items:center;gap:14px}
+.ring{--v:0;width:78px;height:78px;border-radius:50%;background:conic-gradient(var(--gr) calc(var(--v)*1%),var(--c2) 0);display:grid;place-items:center;transition:background .5s;flex:none}
+.ring div{width:60px;height:60px;border-radius:50%;background:var(--cd);display:grid;place-items:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.note{color:var(--mu);font-size:11.5px}
+.warn{color:var(--am)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);text-align:right;padding:4px 6px;font-weight:600}
+td{padding:6px;text-align:right;border-top:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left}
+.bar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--c2);vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--gr);width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);padding:4px 8px;border-radius:6px;font-size:11px;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:5}
+.tip.on{opacity:1}
+.rel{position:relative}
+</style></head><body>
+<div class="m" id="m">
+ <div class="hd"><b>上下文与缓存</b><div class="seg" id="seg"><span class="on" data-v="s">当前会话</span><span data-v="g">全局</span></div><span class="sp"></span><span class="note" id="who">PROJ-1288 · 开发 · claude-sonnet-5.5</span><button class="btn p" id="play">▶ 模拟一段会话</button></div>
+
+ <div class="view on" id="v-s">
+  <div class="tiles">
+   <div class="tile"><b id="t-ctx">0%</b><span id="t-ctxs">0 / 200k tokens</span></div>
+   <div class="tile"><b id="t-cache">—</b><span>本会话缓存命中率</span></div>
+   <div class="tile"><b id="t-comp">0</b><span>压缩次数<i id="t-saved" class="note"></i></span></div>
+   <div class="tile"><b id="t-pr">0</b><span>premium 请求</span></div>
+  </div>
+  <div class="card"><h5><span>上下文占用构成</span><span id="stk-n"></span></h5>
+   <div class="stack" id="stack"><i style="background:var(--mu);width:0" id="s1"></i><i style="background:var(--vi);width:0" id="s2"></i><i style="background:var(--bl);width:0" id="s3"></i></div>
+   <div class="lg"><span><i style="background:var(--mu)"></i>系统提示 <b id="l1"></b></span><span><i style="background:var(--vi)"></i>工具定义 <b id="l2"></b></span><span><i style="background:var(--bl)"></i>对话 <b id="l3"></b></span><span class="note" style="margin-left:auto">自动压缩阈值 80%</span></div>
+  </div>
+  <div class="cols">
+   <div class="card rel"><h5><span>上下文占用随轮次变化</span><span>◆ 压缩</span></h5><svg id="chart" viewBox="0 0 400 130" preserveAspectRatio="none" height="130"></svg><div class="tip" id="tip"></div></div>
+   <div class="card"><h5><span>缓存命中率</span></h5>
+    <div class="gauge"><div class="ring" id="ring"><div id="ringv">—</div></div><div class="note" id="cnote">开始会话后显示<br>命中 = 缓存读取 ÷ 输入</div></div>
+    <div class="note" style="margin-top:8px" id="ttl"></div></div>
+  </div>
+ </div>
+
+ <div class="view" id="v-g">
+  <div class="tiles">
+   <div class="tile"><b>86%<i style="color:var(--gr)">▲ 4%</i></b><span>近 7 天缓存命中率</span></div>
+   <div class="tile"><b>2.1M</b><span>近 7 天节省的输入 tokens</span></div>
+   <div class="tile"><b>17</b><span>压缩次数<i class="note">平均省 61%</i></span></div>
+   <div class="tile"><b>311</b><span>本 Release premium 请求</span></div>
+  </div>
+  <div class="card"><h5><span>缓存命中率 · 近 14 天</span><span>全部会话</span></h5><svg id="trend" viewBox="0 0 400 90" preserveAspectRatio="none" height="90"></svg></div>
+  <div class="card"><h5><span>按阶段</span><span>近 7 天</span></h5>
+   <table><tr><th>阶段</th><th>平均上下文占用</th><th>缓存命中率</th><th>压缩</th><th>premium</th></tr>
+    <tr><td>设计</td><td>38%</td><td><span class="bar"><i data-w="91"></i></span>91%</td><td>1</td><td>42</td></tr>
+    <tr><td>开发</td><td>64%</td><td><span class="bar"><i data-w="88"></i></span>88%</td><td>9</td><td>156</td></tr>
+    <tr><td>自测</td><td>47%</td><td><span class="bar"><i data-w="83"></i></span>83%</td><td>5</td><td>73</td></tr>
+    <tr><td>部署</td><td>22%</td><td><span class="bar"><i data-w="71"></i></span>71%</td><td>0</td><td>18</td></tr>
+    <tr><td>reviewer</td><td>31%</td><td><span class="bar"><i data-w="93"></i></span>93%</td><td>2</td><td>22</td></tr></table>
+   <div class="note warn" style="margin-top:8px">⚠ 部署阶段命中率偏低：会话经常空闲超过缓存有效期（5 分钟）等待 Jenkins，建议结果出来后新开会话而不是续聊。</div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+var LIM=200000,SYS=8500,TOOL=12500;
+$('#seg').onclick=function(e){var v=e.target.getAttribute('data-v');if(!v)return;[].forEach.call(document.querySelectorAll('#seg span'),function(s){s.className=s===e.target?'on':''});$('#v-s').className='view'+(v==='s'?' on':'');$('#v-g').className='view'+(v==='g'?' on':'');$('#who').style.visibility=v==='s'?'':'hidden';$('#play').style.visibility=v==='s'?'':'hidden';if(v==='g')animG()};
+function k(n){return n>=1000?(n/1000).toFixed(n>=100000?0:1)+'k':n}
+var run=0;
+function draw(pts,comps){
+ var W=400,H=130,n=Math.max(pts.length,12),x=function(i){return 6+i*(W-12)/(n-1)},y=function(v){return H-6-(H-12)*v/100};
+ var s='<line x1="0" x2="400" y1="'+y(80)+'" y2="'+y(80)+'" stroke="var(--am)" stroke-dasharray="3 3" opacity=".6"/>';
+ if(pts.length>1)s+='<polyline fill="none" stroke="var(--bl)" stroke-width="2" stroke-linejoin="round" points="'+pts.map(function(p,i){return x(i)+','+y(p)}).join(' ')+'"/>';
+ comps.forEach(function(c){s+='<g class="cm" data-i="'+c.i+'"><path d="M'+x(c.i)+','+(y(c.pre)-6)+' l5,6 l-5,6 l-5,-6z" fill="var(--am)"/><line x1="'+x(c.i)+'" x2="'+x(c.i)+'" y1="'+y(c.pre)+'" y2="'+y(c.post)+'" stroke="var(--am)" stroke-dasharray="2 2"/></g>'});
+ if(pts.length)s+='<circle cx="'+x(pts.length-1)+'" cy="'+y(pts[pts.length-1])+'" r="3.5" fill="var(--bl)"/>';
+ $('#chart').innerHTML=s}
+function setStack(conv){var t=SYS+TOOL+conv;$('#s1').style.width=SYS/LIM*100+'%';$('#s2').style.width=TOOL/LIM*100+'%';$('#s3').style.width=conv/LIM*100+'%';
+ $('#l1').textContent=k(SYS);$('#l2').textContent=k(TOOL);$('#l3').textContent=k(conv);$('#stk-n').textContent=k(t)+' / '+k(LIM);
+ var p=Math.round(t/LIM*100);$('#t-ctx').textContent=p+'%';$('#t-ctxs').textContent=k(t)+' / 200k tokens';return p}
+function ring(v){$('#ring').style.setProperty('--v',v);$('#ringv').textContent=v+'%';$('#t-cache').textContent=v+'%'}
+function reset(){$('#t-ctx').textContent='0%';$('#t-ctxs').textContent='0 / 200k tokens';$('#t-cache').textContent='—';$('#t-comp').textContent='0';$('#t-saved').textContent='';$('#t-pr').textContent='0';setStack(0);$('#ringv').textContent='—';$('#ring').style.setProperty('--v',0);$('#cnote').innerHTML='开始会话后显示<br>命中 = 缓存读取 ÷ 输入';$('#ttl').textContent='';draw([],[])}
+$('#play').onclick=async function(){var id=++run;reset();var conv=0,pts=[],comps=[],saved=0,reads=0,inputs=0,pr=0;
+ for(var i=0;i<22;i++){if(id!==run)return;
+  var add=7000+Math.round(Math.random()*16000)+(i%5===0?20000:0);conv+=add;var p=setStack(conv),afterCompact=false;
+  if(p>=80){var pre=p;var keep=Math.round(conv*0.28);saved+=conv-keep;conv=keep;pts.push(pre);comps.push({i:pts.length-1,pre:pre,post:Math.round((SYS+TOOL+conv)/LIM*100)});await sleep(250);p=setStack(conv);afterCompact=true;
+   $('#t-comp').textContent=comps.length;$('#t-saved').textContent=' 省 '+k(saved);$('#cnote').innerHTML='压缩后缓存失效，<br>下一轮命中率下降';}
+  var tot=SYS+TOOL+conv,hit=afterCompact?0.12:(i===0?0:0.82+Math.random()*0.14);var rd=Math.round(tot*hit);reads+=rd;inputs+=tot;
+  pts.push(p);pr+=1;$('#t-pr').textContent=pr;ring(Math.round(reads/inputs*100));draw(pts,comps);
+  if(!afterCompact&&i>0)$('#cnote').innerHTML='命中 = 缓存读取 ÷ 输入<br>近一轮 '+Math.round(hit*100)+'%';
+  $('#ttl').textContent='缓存有效期 5 分钟：空闲超过后下一次调用将重新计费输入';
+  await sleep(380)}
+};
+var tip=$('#tip');
+$('#chart').addEventListener('mousemove',function(e){var g=e.target.closest&&e.target.closest('.cm');if(g){var r=$('#chart').getBoundingClientRect();tip.style.left=(e.clientX-r.left+24)+'px';tip.style.top='28px';tip.textContent='发生压缩，上下文大幅回落，缓存失效一轮';tip.className='tip on'}else tip.className='tip'});
+$('#chart').addEventListener('mouseleave',function(){tip.className='tip'});
+var gi=false;
+function animG(){var tr=[78,81,80,84,85,83,86,88,87,86,89,85,87,86];var W=400,H=90,x=function(i){return 6+i*(W-12)/13},y=function(v){return H-6-(H-12)*(v-60)/40};
+ var line=tr.map(function(v,i){return x(i)+','+y(v)}).join(' ');
+ $('#trend').innerHTML='<defs><linearGradient id="gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gr)" stop-opacity=".25"/><stop offset="1" stop-color="var(--gr)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gg)" points="'+x(0)+','+H+' '+line+' '+x(13)+','+H+'"/><polyline fill="none" stroke="var(--gr)" stroke-width="2" points="'+line+'"/>';
+ [].forEach.call(document.querySelectorAll('.bar i'),function(i){i.style.width='0'});setTimeout(function(){[].forEach.call(document.querySelectorAll('.bar i'),function(i){i.style.width=i.getAttribute('data-w')+'%'})},60)}
+reset();
+})();
+</script>
+</body></html>
